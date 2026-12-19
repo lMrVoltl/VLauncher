@@ -18,20 +18,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.rounded.Android
-import androidx.compose.material.icons.rounded.CheckCircle
-import androidx.compose.material.icons.rounded.DeveloperBoard
-import androidx.compose.material.icons.rounded.Memory
-import androidx.compose.material.icons.rounded.PhoneAndroid
-import androidx.compose.material.icons.rounded.Refresh
-import androidx.compose.material.icons.rounded.Security
-import androidx.compose.material.icons.rounded.Smartphone
-import androidx.compose.material.icons.rounded.Storage
-import androidx.compose.material.icons.rounded.SystemUpdate
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -39,7 +28,6 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -59,7 +47,9 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -92,10 +82,7 @@ fun VLauncherUpdateScreen(
                 title = { Text("Обновление") },
                 navigationIcon = {
                     IconButton(onClick = onBackClick) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                            contentDescription = "Назад"
-                        )
+                        BackArrowIcon(color = MaterialTheme.colorScheme.onSurface)
                     }
                 }
             )
@@ -139,31 +126,31 @@ fun VLauncherUpdateScreen(
             ) {
                 Column(modifier = Modifier.fillMaxWidth()) {
                     SpecRow(
-                        icon = Icons.Rounded.PhoneAndroid,
+                        badge = "DEV",
                         label = "Название устройства",
                         value = specs.deviceName
                     )
                     SpecDivider()
                     SpecRow(
-                        icon = Icons.Rounded.DeveloperBoard,
+                        badge = "CPU",
                         label = "Процессор",
                         value = specs.chipset
                     )
                     SpecDivider()
                     SpecRow(
-                        icon = Icons.Rounded.Memory,
+                        badge = "RAM",
                         label = "Оперативная память",
                         value = "${specs.ramTotalGb} (доступно ${specs.ramAvailableGb})"
                     )
                     SpecDivider()
                     SpecRow(
-                        icon = Icons.Rounded.Storage,
+                        badge = "ROM",
                         label = "Накопитель",
                         value = "${specs.storageTotalGb} (свободно ${specs.storageAvailableGb})"
                     )
                     SpecDivider()
                     SpecRow(
-                        icon = Icons.Rounded.Smartphone,
+                        badge = "DSP",
                         label = "Экран",
                         value = "${specs.screenResolution} • ${specs.refreshRateHz}"
                     )
@@ -179,19 +166,19 @@ fun VLauncherUpdateScreen(
             ) {
                 Column(modifier = Modifier.fillMaxWidth()) {
                     SpecRow(
-                        icon = Icons.Rounded.Android,
+                        badge = "OS",
                         label = "Версия Android",
                         value = "Android ${specs.androidVersion} (API ${specs.sdkInt})"
                     )
                     SpecDivider()
                     SpecRow(
-                        icon = Icons.Rounded.Security,
+                        badge = "SEC",
                         label = "Обновление безопасности",
                         value = specs.securityPatch
                     )
                     SpecDivider()
                     SpecRow(
-                        icon = Icons.Rounded.SystemUpdate,
+                        badge = "MOD",
                         label = "Движок модов (.vmod)",
                         value = "VOLTAGE Mod Engine v$vmodEngineVersion"
                     )
@@ -200,6 +187,27 @@ fun VLauncherUpdateScreen(
 
             Spacer(modifier = Modifier.height(16.dp))
         }
+    }
+}
+
+@Composable
+private fun BackArrowIcon(color: Color) {
+    Canvas(modifier = Modifier.size(22.dp)) {
+        val stroke = Stroke(width = 5f, cap = StrokeCap.Round, join = StrokeJoin.Round)
+        val midY = size.height / 2f
+        val path = Path().apply {
+            moveTo(size.width * 0.48f, size.height * 0.2f)
+            lineTo(size.width * 0.16f, midY)
+            lineTo(size.width * 0.48f, size.height * 0.8f)
+        }
+        drawPath(path = path, color = color, style = stroke)
+        drawLine(
+            color = color,
+            start = Offset(size.width * 0.18f, midY),
+            end = Offset(size.width * 0.84f, midY),
+            strokeWidth = 5f,
+            cap = StrokeCap.Round
+        )
     }
 }
 
@@ -294,12 +302,6 @@ private fun VoltHeroBanner(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         when (state) {
                             UpdateState.IDLE -> {
-                                Icon(
-                                    imageVector = Icons.Rounded.Refresh,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(18.dp)
-                                )
-                                Spacer(modifier = Modifier.width(8.dp))
                                 Text("Проверить обновления", fontWeight = FontWeight.SemiBold)
                             }
                             UpdateState.CHECKING -> {
@@ -312,13 +314,7 @@ private fun VoltHeroBanner(
                                 Text("Проверка...", fontWeight = FontWeight.SemiBold)
                             }
                             UpdateState.UP_TO_DATE -> {
-                                Icon(
-                                    imageVector = Icons.Rounded.CheckCircle,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(18.dp)
-                                )
-                                Spacer(modifier = Modifier.width(8.dp))
-                                Text("Актуальная версия", fontWeight = FontWeight.SemiBold)
+                                Text("✓ Актуальная версия", fontWeight = FontWeight.SemiBold)
                             }
                         }
                     }
@@ -330,7 +326,7 @@ private fun VoltHeroBanner(
 
 @Composable
 private fun SpecRow(
-    icon: ImageVector,
+    badge: String,
     label: String,
     value: String
 ) {
@@ -340,13 +336,21 @@ private fun SpecRow(
             .padding(horizontal = 18.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.size(22.dp)
-        )
-        Spacer(modifier = Modifier.width(16.dp))
+        Box(
+            modifier = Modifier
+                .size(36.dp)
+                .clip(CircleShape)
+                .background(MaterialTheme.colorScheme.primaryContainer),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                text = badge,
+                fontSize = 10.sp,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onPrimaryContainer
+            )
+        }
+        Spacer(modifier = Modifier.width(14.dp))
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = label,
