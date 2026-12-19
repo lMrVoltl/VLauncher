@@ -3,6 +3,7 @@ package de.mm20.launcher2.ui.settings.main
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import androidx.navigation3.runtime.NavKey
+import com.voltage.vlauncher.settings.update.VLauncherUpdateRoute
 import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.component.preferences.Preference
 import de.mm20.launcher2.ui.component.preferences.PreferenceCategory
@@ -22,7 +23,7 @@ import de.mm20.launcher2.ui.settings.search.SearchSettingsRoute
 import kotlinx.serialization.Serializable
 
 @Serializable
-data object MainRoute: NavKey
+data object MainRoute : NavKey
 
 @Composable
 fun MainSettingsScreen() {
@@ -32,6 +33,14 @@ fun MainSettingsScreen() {
     ) {
         item {
             PreferenceCategory {
+                Preference(
+                    icon = R.drawable.info_24px,
+                    title = "Обновление",
+                    summary = "VLauncher • Об устройстве",
+                    onClick = {
+                        backStack.add(VLauncherUpdateRoute)
+                    }
+                )
                 Preference(
                     icon = R.drawable.palette_24px,
                     title = stringResource(id = R.string.preference_screen_appearance),

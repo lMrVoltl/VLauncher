@@ -102,6 +102,8 @@ import de.mm20.launcher2.ui.settings.locations.LocationsSettingsScreen
 import de.mm20.launcher2.ui.settings.log.LogRoute
 import de.mm20.launcher2.ui.settings.log.LogScreen
 import de.mm20.launcher2.ui.settings.main.MainRoute
+import com.voltage.vlauncher.settings.update.VLauncherUpdateRoute
+import com.voltage.vlauncher.settings.update.VLauncherUpdateScreen
 import de.mm20.launcher2.ui.settings.main.MainSettingsScreen
 import de.mm20.launcher2.ui.settings.media.MediaIntegrationSettingsRoute
 import de.mm20.launcher2.ui.settings.media.MediaIntegrationSettingsScreen
@@ -280,6 +282,12 @@ class SettingsActivity : BaseActivity() {
             }
             entry<PluginSettingsRoute> {
                 PluginSettingsScreen(it.pluginId)
+            }
+            entry<VLauncherUpdateRoute> {
+                val backStack = LocalBackStack.current
+                VLauncherUpdateScreen(
+                    onBackClick = { backStack.removeLastOrNull() }
+                )
             }
             entry<AboutSettingsRoute> {
                 AboutSettingsScreen()
